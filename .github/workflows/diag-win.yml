@@ -1,0 +1,21 @@
+---
+name: Diag Windows Build
+permissions: {}
+
+# Manually-triggered Windows-only build for diagnostic/test builds of this fork.
+# Reuses the upstream ci-windows.yml reusable workflow but skips release publishing
+# and code signing, producing a downloadable build-windows artifact.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: Windows (diag)
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-windows.yml
+    with:
+      publish_release: 'false'
+      release_commit: ${{ github.sha }}
+      release_version: '2026.516.999999'

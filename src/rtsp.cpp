@@ -465,12 +465,13 @@ namespace rtsp_stream {
 
       auto launch_session {launch_event.view(0s)};
       if (launch_session) {
+        BOOST_LOG(info) << "[RTSP-DIAG] incoming RTSP connection matched pending launch session id="sv << launch_session->id;
         // Associate the current RTSP session with this socket and start reading
         socket->session = launch_session;
         socket->read();
       } else {
         // This can happen due to normal things like port scanning, so let's not make these visible by default
-        BOOST_LOG(debug) << "No pending session for incoming RTSP connection"sv;
+        BOOST_LOG(info) << "[RTSP-DIAG] incoming RTSP connection with NO pending launch session -- closing immediately (client will observe connection reset / error 104)"sv;
 
         // If there is no session pending, close the connection immediately
         boost::system::error_code ec;
@@ -497,12 +498,16 @@ namespace rtsp_stream {
      * @param launch_session Streaming session information.
      */
     void session_raise(std::shared_ptr<launch_session_t> launch_session) {
+      BOOST_LOG(info) << "[RTSP-DIAG] session_raise() called for launch session id="sv << launch_session->id;
+
       // If a launch event is still pending, don't overwrite it.
-      if (launch_event.view(0s)) {
+      if (auto pending = launch_event.view(0s)) {
+        BOOST_LOG(info) << "[RTSP-DIAG] session_raise() SKIPPED: a launch session (id="sv << pending->id << ") is already pending; new session id="sv << launch_session->id << " will NOT be raised"sv;
         return;
       }
 
       // Raise the new launch session to prepare for the RTSP handshake
+      BOOST_LOG(info) << "[RTSP-DIAG] raising launch session id="sv << launch_session->id << "; now pending for the incoming RTSP connection"sv;
       launch_event.raise(std::move(launch_session));
 
       // Arm the timer to expire this launch session if the client times out
