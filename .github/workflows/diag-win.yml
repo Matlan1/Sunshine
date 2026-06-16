@@ -7,6 +7,9 @@ permissions: {}
 # and code signing, producing a downloadable build-windows artifact.
 
 on:
+  push:
+    branches:
+      - rtsp-launch-diagnostics
   workflow_dispatch:
 
 jobs:
